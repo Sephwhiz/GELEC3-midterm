@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GE ELEC 3 Midterm Quiz</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Custom Styling */
+        body {
+            background-color: #f3e5f5; /* Light Purple Background */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .quiz-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-title {
+            color: #6a1b9a; /* Darker Purple for text */
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        /* Choice Buttons Styling */
+        .choice-btn {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            padding: 12px 20px;
+            border: 2px solid #e1bee7;
+            border-radius: 8px;
+            background-color: white;
+            transition: all 0.2s;
+            font-size: 1rem;
+            position: relative;
+        }
+
+        .choice-btn:hover {
+            background-color: #f3e5f5;
+            border-color: #ba68c8;
+        }
+
+        /* Selected State (Before Submit) */
+        .choice-btn.selected {
+            background-color: #e1bee7;
+            border-color: #8e24aa;
+            color: #4a148c;
+            font-weight: 600;
+        }
+
+        /* Results Styling */
+        .choice-btn.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+        }
+
+        .choice-btn.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+            opacity: 0.7;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            display: none; /* Hidden by default */
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #6a1b9a;
+            color: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .module-badge {
+            background-color: #8e24aa;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="quiz-container">
+            <h1 class="header-title">GE ELEC 3: Reading Visual Arts (Midterm)</h1>
+            <p class="text-center text-muted">Modules 6, 7, & 8 Review</p>
+            
+            <div id="quiz-form">
+                <!-- Questions will be injected here by JavaScript -->
+            </div>
+
+            <div id="score-result" class="score-display"></div>
+
+            <div class="text-center mt-4">
+                <button id="submit-btn" class="btn btn-lg btn-primary px-5" onclick="submitQuiz()">Submit Answers</button>
+                <button id="reset-btn" class="btn btn-lg btn-secondary px-5 ms-2" onclick="location.reload()" style="display:none;">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // --- DATA SOURCE (The 52 Questions) ---
+        const quizData = [
+            // MODULE 6: DRAWING
+            {
+                module: "Module 6: Drawing",
+                question: "1. Which of the following is a DRY drawing medium?",
+                options: ["Ink", "Felt tip", "Charcoal", "Watercolor"],
+                correct: 2, // Index of correct answer (0-based)
+                explanation: "Charcoal is dry because it's made from burnt wood sticks and doesn't use liquid. Dry media like charcoal, graphite, and pastel sit on the paper surface, letting artists blend or erase easily."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "2. Why is graphite pencil valued for drawing?",
+                options: ["It dries quickly", "It offers a range of values from light gray to black", "It cannot be erased", "It is only used for final artworks"],
+                correct: 1,
+                explanation: "Graphite's hardness/softness levels (like HB, 2B, 6B) let artists control tone. Hard graphite = lighter marks; soft graphite = darker, richer tones."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "3. What makes vine charcoal different from compressed charcoal?",
+                options: ["Vine charcoal gives deeper blacks", "Compressed charcoal is easier to erase", "Vine charcoal is softer and gives a velvety feel", "Compressed charcoal is made from paper"],
+                correct: 2,
+                explanation: "Vine charcoal comes from charred branches and is softer, so it glides smoothly with less pressure. Compressed charcoal is denser, giving darker blacks but harder to manipulate."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "4. Pastels are best described as:",
+                options: ["Liquid ink in pen form", "Colored chalks compressed into sticks", "Paint applied with a brush", "Digital drawing tools"],
+                correct: 1,
+                explanation: "Pastels are pigment + binder pressed into stick form. They allow soft color transitions and rich tones that graphite can't achieve."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "5. Which wet media uses a felt tip to release ink?",
+                options: ["Charcoal", "Graphite", "Felt tip pen", "Pastel"],
+                correct: 2,
+                explanation: "Felt tip pens store ink in saturated felt strips; the tip releases it onto paper. The ink dries fast and is permanent."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "6. Why is ink considered a 'wet' drawing medium?",
+                options: ["It is always black", "It can be diluted with water and applied with a brush", "It cannot be erased", "It is only used in printing"],
+                correct: 1,
+                explanation: "Ink blurs the line between drawing and painting because it can be thinned, brushed, or washed like paint."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "7. Traditional Chinese painting primarily uses:",
+                options: ["Oil paint on canvas", "Water-based inks on paper or silk", "Acrylic on wood", "Charcoal on stone"],
+                correct: 1,
+                explanation: "Chinese painting uses fluid, water-based inks that allow lyrical brushstrokes. This connects to calligraphy and emphasizes harmony."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "8. How can an artist manipulate charcoal to get lighter tones?",
+                options: ["Add more pressure", "Use a fixative spray", "Erase, blot, or rub the charcoal", "Mix it with water"],
+                correct: 2,
+                explanation: "Charcoal is forgiving—artists can lift pigment with erasers or blend with fingers/tortillons. This subtractive technique helps create highlights."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "9. Which drawing medium is considered the oldest?",
+                options: ["Graphite", "Pastel", "Charcoal", "Ink"],
+                correct: 2,
+                explanation: "Charcoal dates back to prehistoric cave paintings. Its simplicity (just burnt wood) and portability made it the first drawing tool."
+            },
+            {
+                module: "Module 6: Drawing",
+                question: "10. What is a key advantage of dry media over wet media?",
+                options: ["They dry faster", "They allow easy correction and blending", "They are more permanent", "They work on any surface"],
+                correct: 1,
+                explanation: "Dry media like graphite and charcoal can be erased or smudged, giving artists control to refine sketches. Wet media like ink are permanent once dry."
+            },
+            // MODULE 6: PAINTING
+            {
+                module: "Module 6: Painting",
+                question: "11. Which painting medium uses beeswax as a binder?",
+                options: ["Tempera", "Encaustic", "Fresco", "Watercolor"],
+                correct: 1,
+                explanation: "Encaustic = pigment + heated beeswax. The wax hardens into a tough, durable skin—used in ancient Egyptian mummy portraits."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "12. Why does tempera paint dry to a matte finish?",
+                options: ["It uses egg yolk as a binder", "It is applied thickly", "It contains oil", "It is water-soluble"],
+                correct: 0,
+                explanation: "Egg yolk dries quickly and forms a flat, non-glossy surface. Tempera's fast drying forces artists to build detail with thin glazes."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "13. What is the key difference between buon fresco and secco fresco?",
+                options: ["Buon fresco uses oil; secco uses water", "Buon fresco is painted on wet plaster; secco on dry plaster", "Buon fresco is for ceilings; secco for walls", "Buon fresco uses egg binder; secco does not"],
+                correct: 1,
+                explanation: "In buon fresco, pigment bonds chemically with wet plaster—making it durable. Secco needs a binder because the plaster is dry."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "14. Why is oil paint considered the most versatile medium?",
+                options: ["It dries very fast", "It can be thinned, glazed, or built up thickly (impasto)", "It is water-based", "It cannot be blended"],
+                correct: 1,
+                explanation: "Oil's slow drying lets artists blend, rework, and layer. Impasto adds texture. This flexibility supports both detail and expression."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "15. What is a drawback of oil paint impasto?",
+                options: ["It fades quickly", "It can crack over time", "It cannot be used on canvas", "It is too expensive"],
+                correct: 1,
+                explanation: "Thick oil layers dry unevenly; the surface hardens while the inside stays soft, causing cracks. Artists must plan layering carefully."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "16. Acrylic paint differs from oil paint mainly because:",
+                options: ["It uses water as a vehicle and dries faster", "It cannot be used on canvas", "It is more toxic", "It cannot be layered"],
+                correct: 0,
+                explanation: "Acrylic's polymer binder + water = fast drying, low toxicity, and durability. Once dry, it's waterproof."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "17. Why is watercolor considered the most 'sensitive' painting medium?",
+                options: ["It is expensive", "It reacts quickly to water and can be overworked easily", "It cannot be used on paper", "It dries too slowly"],
+                correct: 1,
+                explanation: "Watercolor relies on paper whiteness for light reflection. Too much water or reworking muddies colors. This demands planning and light touch."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "18. What is gouache?",
+                options: ["A type of oil paint", "Opaque watercolor with added white pigment", "A dry drawing medium", "A printmaking technique"],
+                correct: 1,
+                explanation: "Gouache has more pigment + chalk, making it opaque and vibrant. Unlike transparent watercolor, it covers well—but can crack if applied thickly."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "19. Which painting medium became popular in the 1950s as an alternative to oil?",
+                options: ["Tempera", "Encaustic", "Acrylic", "Fresco"],
+                correct: 2,
+                explanation: "Acrylic was developed post-WWII for its versatility, affordability, and safety. Its rise reflects modern artists' need for fast, durable materials."
+            },
+            {
+                module: "Module 6: Painting",
+                question: "20. What do all painting mediums have in common?",
+                options: ["They use water as a solvent", "They contain pigment, binder, and solvent", "They dry instantly", "They are only used on canvas"],
+                correct: 1,
+                explanation: "Pigment = color; binder = holds pigment; solvent = controls flow. This trio defines paint—whether oil, acrylic, or watercolor."
+            },
+            // MODULE 6: PRINTMAKING
+            {
+                module: "Module 6: Printmaking",
+                question: "21. What is the defining feature of printmaking?",
+                options: ["It creates one-of-a-kind artworks", "It uses a transfer process to make multiples from a matrix", "It only uses digital tools", "It cannot be signed by the artist"],
+                correct: 1,
+                explanation: "Printmaking = matrix (plate/block) + ink + pressure = edition of prints. Each is signed/numbered. This democratizes art."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "22. In relief printing, what happens to the areas that are NOT printed?",
+                options: ["They are inked", "They are cut away from the matrix", "They are painted over", "They are left untouched"],
+                correct: 1,
+                explanation: "Relief printing (e.g., woodcut) inks the raised surface; cut-away areas stay blank. This creates bold, graphic images."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "23. Which printmaking technique uses acid to etch lines into a metal plate?",
+                options: ["Relief", "Intaglio", "Planar", "Serigraphy"],
+                correct: 1,
+                explanation: "In etching (an intaglio method), acid bites into exposed metal lines. Deeper/longer etching = darker tones."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "24. What is unique about monoprints?",
+                options: ["They can be reproduced in large editions", "They cannot be reproduced; each is one-of-a-kind", "They use digital printing", "They are always in color"],
+                correct: 1,
+                explanation: "Monoprints are painterly—ink is applied/wiped on a plate once. No two are identical. This blends printmaking with painting."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "25. Lithography gets its name from:",
+                options: ["'Litho' = stone, 'graph' = to draw", "'Litho' = light, 'graph' = to write", "'Litho' = metal, 'graph' = to print", "'Litho' = ink, 'graph' = to transfer"],
+                correct: 0,
+                explanation: "Traditional lithography uses limestone. The artist draws with grease-based crayon; water repels ink from non-image areas."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "26. Serigraphy is also known as:",
+                options: ["Woodcut", "Etching", "Screen-printing", "Monoprint"],
+                correct: 2,
+                explanation: "Serigraphy uses a mesh screen + stencil. Ink is forced through open areas with a squeegee. This allows bold, flat colors."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "27. Why do all printmaking techniques reverse the original image?",
+                options: ["Because ink is applied backwards", "Because the matrix transfers a mirror image to paper", "Because artists prefer reversed images", "Because paper absorbs ink unevenly"],
+                correct: 1,
+                explanation: "When paper presses against the inked matrix, the image flips—like a stamp. Artists must plan compositions in reverse."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "28. Which printmaking method is best for detailed, fine-line work?",
+                options: ["Relief", "Intaglio", "Planar", "Block printing"],
+                correct: 1,
+                explanation: "Intaglio incises fine lines into metal, holding ink below the surface. High-pressure printing transfers these delicate marks."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "29. What is a 'reduction print'?",
+                options: ["A print made smaller than the original", "A relief print using one block, cutting away more for each color layer", "A digital print with reduced file size", "A print with faded colors"],
+                correct: 1,
+                explanation: "In reduction printing, the same block is used for multiple colors. After each print, more material is cut away. This is irreversible."
+            },
+            {
+                module: "Module 6: Printmaking",
+                question: "30. How does planar printing differ from relief and intaglio?",
+                options: ["It cuts into the matrix", "It builds up the matrix", "It works on the surface without cutting or incising", "It uses only digital tools"],
+                correct: 2,
+                explanation: "Planar methods (like lithography or monoprint) manipulate ink on a flat surface. No carving or etching—just chemical or physical ink placement."
+            },
+            // MODULE 7: SCULPTURE
+            {
+                module: "Module 7: Sculpture",
+                question: "31. Which sculpture method is SUBTRACTIVE?",
+                options: ["Casting", "Modeling", "Carving", "Assemblage"],
+                correct: 2,
+                explanation: "Carving removes material (stone, wood) to reveal form—like Michelangelo freeing David from marble. This subtractive process demands planning."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "32. Why is casting considered an additive method?",
+                options: ["It removes material to shape form", "It pours liquid material into a mold to build form", "It assembles found objects", "It uses only digital tools"],
+                correct: 1,
+                explanation: "Casting adds material (bronze, plaster) into a mold cavity. The lost-wax process creates durable multiples."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "33. What is an armature used for in modeling?",
+                options: ["To carve stone", "As an underlying wire structure to support soft material like clay", "To cast metal", "To print 3D objects"],
+                correct: 1,
+                explanation: "Armatures provide internal support for clay or plaster, preventing collapse during modeling. This skeletal framework lets artists build large forms."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "34. Which method uses found objects welded or glued together?",
+                options: ["Carving", "Casting", "Modeling", "Construction/Assemblage"],
+                correct: 3,
+                explanation: "Assemblage repurposes everyday objects (scrap metal, wood) into art. This method challenges traditional sculpture."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "35. What is a key advantage of casting over carving?",
+                options: ["Casting is faster", "Casting allows creation of multiples from one original", "Casting uses cheaper materials", "Casting requires no tools"],
+                correct: 1,
+                explanation: "Once a mold is made, casting produces identical copies—ideal for editions or public monuments. Carving yields one unique piece."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "36. Why might an artist choose modeling over carving?",
+                options: ["Modeling is permanent and cannot be changed", "Modeling allows building up and adjusting form with soft materials", "Modeling is only for small works", "Modeling uses only stone"],
+                correct: 1,
+                explanation: "Clay or plaster can be added, removed, or reshaped before hardening. This flexibility supports experimentation."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "37. What is bas-relief?",
+                options: ["A sculpture that stands freely in space", "A shallow projection of form from a background surface", "A sculpture made only of metal", "A digital 3D model"],
+                correct: 1,
+                explanation: "Bas-relief (low relief) extends slightly from its background—like coins or friezes. It combines 2D composition with 3D depth."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "38. Which sculpture type allows viewers to walk completely around it?",
+                options: ["Relief", "Bas-relief", "Free-standing", "High relief"],
+                correct: 2,
+                explanation: "Free-standing (in-the-round) sculptures occupy 3D space fully. Viewers engage from all angles."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "39. How does kinetic sculpture differ from traditional sculpture?",
+                options: ["It is always made of metal", "It incorporates movement, often via air or motors", "It cannot be displayed indoors", "It is always digital"],
+                correct: 1,
+                explanation: "Kinetic art (e.g., Calder's mobiles) changes form over time. Movement adds a temporal dimension."
+            },
+            {
+                module: "Module 7: Sculpture",
+                question: "40. Why is installation art considered three-dimensional media?",
+                options: ["It uses only painting", "It occupies and transforms entire spaces with multiple objects/mediums", "It is always digital", "It cannot be interacted with"],
+                correct: 1,
+                explanation: "Installation art immerses viewers in a constructed environment. It expands sculpture beyond single objects to spatial narratives."
+            },
+            // MIXED REVIEW
+            {
+                module: "Mixed Review",
+                question: "41. Which medium would an artist choose for quick, erasable sketches?",
+                options: ["Ink", "Charcoal", "Oil paint", "Bronze casting"],
+                correct: 1,
+                explanation: "Charcoal's softness and erasability make it ideal for rapid ideation."
+            },
+            {
+                module: "Mixed Review",
+                question: "42. If an artist wants to create a durable outdoor monument that can be replicated, which method is best?",
+                options: ["Carving marble", "Casting bronze", "Watercolor painting", "Charcoal drawing"],
+                correct: 1,
+                explanation: "Bronze casting produces weather-resistant, reproducible sculptures."
+            },
+            {
+                module: "Mixed Review",
+                question: "43. Why might a printmaker choose serigraphy for a poster design?",
+                options: ["It allows fine, detailed lines", "It produces bold, flat colors efficiently", "It is the oldest print method", "It cannot be used on paper"],
+                correct: 1,
+                explanation: "Screen-printing's stencil + squeegee system lays down vibrant, opaque colors quickly."
+            },
+            {
+                module: "Mixed Review",
+                question: "44. How does the binder in paint affect the artwork?",
+                options: ["It only changes the color", "It determines drying time, texture, and durability", "It has no effect on the final piece", "It is only for mixing"],
+                correct: 1,
+                explanation: "Binder = the 'glue' holding pigment. Egg yolk (tempera) dries fast/matte; linseed oil (oil) dries slow/glossy."
+            },
+            {
+                module: "Mixed Review",
+                question: "45. What is the main reason artists use ground (like gesso) before painting?",
+                options: ["To add color", "To seal porous surfaces and prevent paint damage", "To make the surface rougher", "To reduce cost"],
+                correct: 1,
+                explanation: "Ground creates a non-porous barrier between support (canvas, wood) and paint. This prevents absorption and weakening."
+            },
+            {
+                module: "Mixed Review",
+                question: "46. Which statement BEST compares dry and wet drawing media?",
+                options: ["Dry media are permanent; wet media are erasable", "Dry media allow blending/erasing; wet media are often permanent and fluid", "Wet media are only used for painting", "Dry media cannot create tone"],
+                correct: 1,
+                explanation: "Dry media sit on paper—easy to manipulate. Wet media soak in—creating fluid, expressive marks but less forgiving."
+            },
+            {
+                module: "Mixed Review",
+                question: "47. Why is understanding cultural styles important in studying 2D/3D media?",
+                options: ["It helps copy famous artworks", "It shows how materials and techniques reflect values, beliefs, and history", "It is only for historians", "It has no practical use"],
+                correct: 1,
+                explanation: "Materials aren't neutral—they carry cultural meaning. Chinese ink painting emphasizes harmony; Western oil painting explores realism."
+            },
+            {
+                module: "Mixed Review",
+                question: "48. How does technology influence three-dimensional media?",
+                options: ["It replaces all traditional methods", "It enables new materials, tools, and forms (e.g., digital fabrication, kinetic art)", "It makes art less creative", "It only affects painting"],
+                correct: 1,
+                explanation: "From bronze casting to 3D printing, tech expands sculptural possibilities."
+            },
+            {
+                module: "Mixed Review",
+                question: "49. Which medium is MOST portable for small-scale, quick work?",
+                options: ["Oil painting on canvas", "Bronze casting", "Watercolor on paper", "Stone carving"],
+                correct: 2,
+                explanation: "Watercolor + paper + brush = lightweight, fast setup. Ideal for plein air sketching."
+            },
+            {
+                module: "Mixed Review",
+                question: "50. If an artist wants to create a sculpture that changes with viewer interaction, which approach is best?",
+                options: ["Traditional marble carving", "Kinetic or installation art", "Relief printing", "Tempera painting"],
+                correct: 1,
+                explanation: "Kinetic/installation art invites movement, sound, or viewer participation."
+            },
+            // MODULE 8: ARCHITECTURE (BONUS)
+            {
+                module: "Module 8: Architecture",
+                question: "51. What architectural system uses vertical posts and horizontal beams?",
+                options: ["Arch", "Vault", "Post and lintel", "Dome"],
+                correct: 2,
+                explanation: "Post and lintel = columns + beams (e.g., Stonehenge, Parthenon). It distributes weight downward."
+            },
+            {
+                module: "Module 8: Architecture",
+                question: "52. Why is the arch structurally stronger than post and lintel?",
+                options: ["It uses less material", "It minimizes shear load, allowing taller walls and larger openings", "It is always made of steel", "It cannot be decorated"],
+                correct: 1,
+                explanation: "The arch redirects weight outward to supports, reducing stress on walls. This enabled Roman innovations like aqueducts."
+            }
+        ];
+
+        // --- RENDER QUIZ ---
+        const quizContainer = document.getElementById('quiz-form');
+
+        function renderQuiz() {
+            quizData.forEach((item, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'mb-5 p-3 border-bottom';
+                
+                // Module Badge
+                const badge = document.createElement('span');
+                badge.className = 'module-badge';
+                badge.innerText = item.module;
+
+                // Question Text
+                const qText = document.createElement('h5');
+                qText.className = 'mt-2 mb-3';
+                qText.innerText = item.question;
+
+                // Options Container
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options-container';
+                optionsDiv.id = `q-${index}`;
+
+                // Generate Buttons
+                item.options.forEach((opt, optIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => selectOption(index, optIndex, btn);
+                    optionsDiv.appendChild(btn);
+                });
+
+                // Explanation Box
+                const expBox = document.createElement('div');
+                expBox.className = 'explanation-box';
+                expBox.id = `exp-${index}`;
+                expBox.innerHTML = `<strong>Explanation:</strong> ${item.explanation}`;
+
+                questionBlock.appendChild(badge);
+                questionBlock.appendChild(qText);
+                questionBlock.appendChild(optionsDiv);
+                questionBlock.appendChild(expBox);
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+
+        // Store user answers
+        const userAnswers = new Array(quizData.length).fill(null);
+
+        function selectOption(qIndex, optIndex, btnElement) {
+            // Remove 'selected' class from siblings
+            const parent = btnElement.parentElement;
+            const siblings = parent.getElementsByClassName('choice-btn');
+            for (let sib of siblings) {
+                sib.classList.remove('selected');
+            }
+            // Add 'selected' to clicked
+            btnElement.classList.add('selected');
+            // Save answer
+            userAnswers[qIndex] = optIndex;
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            // Check all questions
+            quizData.forEach((item, index) => {
+                const parent = document.getElementById(`q-${index}`);
+                const buttons = parent.getElementsByClassName('choice-btn');
+                const expBox = document.getElementById(`exp-${index}`);
+                
+                const userAnswer = userAnswers[index];
+                const correctAnswer = item.correct;
+
+                // Reset classes
+                for (let btn of buttons) {
+                    btn.classList.remove('selected', 'correct', 'incorrect');
+                    btn.disabled = true; // Disable clicking after submit
+                }
+
+                // Logic
+                if (userAnswer === correctAnswer) {
+                    // Correct
+                    buttons[userAnswer].classList.add('correct');
+                    correctCount++;
+                    score++;
+                } else {
+                    // Wrong or No Answer
+                    if (userAnswer !== null) {
+                        buttons[userAnswer].classList.add('incorrect');
+                    }
+                    // Highlight the correct one anyway so they learn
+                    buttons[correctAnswer].classList.add('correct');
+                    wrongCount++;
+                }
+
+                // Show Explanation
+                expBox.style.display = 'block';
+            });
+
+            // Display Score
+            const scoreDiv = document.getElementById('score-result');
+            scoreDiv.style.display = 'block';
+            scoreDiv.innerHTML = `You scored ${correctCount} out of ${quizData.length}!<br><span style="font-size:1rem; font-weight:normal">Correct: ${correctCount} | Wrong: ${wrongCount}</span>`;
+
+            // Toggle Buttons
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('reset-btn').style.display = 'inline-block';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        renderQuiz();
+
+    </script>
+</body>
+</html>
